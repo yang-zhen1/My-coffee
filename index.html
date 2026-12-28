@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>慕芮雅美学生活馆 MURUYA · MU café &amp; meuble｜常州</title>
+<meta name="description" content="慕芮雅美学生活馆 MURUYA，MU café & meuble。常州五星园区三堡街附近，藏在家居美学馆里的咖啡：实木家具、手工陶艺、假山鱼缸与庭院。把时间还给一杯。">
+<style>
+:root{
+  --paper:#f6efe3; --paper2:#efe4d0; --kraft:#d9c3a3; --ink:#3b2f26;
+  --clay:#b4552d; --clay-d:#94431f; --green:#2f4f3e; --green-l:#5c7a64;
+  --gold:#c39a4a; --card:#fffaf0; --line:#d8c8ab;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",serif;background:var(--paper);color:var(--ink);line-height:1.8}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.5;
+  background:radial-gradient(600px 300px at 15% 0%,rgba(195,154,74,.14),transparent 60%),
+             radial-gradient(700px 380px at 90% 20%,rgba(47,79,62,.10),transparent 60%),
+             radial-gradient(500px 300px at 50% 100%,rgba(180,85,45,.08),transparent 60%)}
+a{color:inherit;text-decoration:none}
+.wrap{max-width:1060px;margin:0 auto;padding:0 22px;position:relative}
+nav{position:sticky;top:0;z-index:10;background:rgba(246,239,227,.92);backdrop-filter:blur(6px);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;align-items:center;justify-content:space-between;padding-top:12px;padding-bottom:12px;gap:14px;flex-wrap:wrap}
+.logo{font-size:15px;letter-spacing:.14em;color:var(--green);font-weight:700}
+.logo small{display:block;font-size:11px;letter-spacing:.3em;color:var(--clay);font-weight:400}
+nav ul{display:flex;gap:20px;list-style:none;font-size:14px;flex-wrap:wrap}
+nav ul a{padding:4px 2px;border-bottom:2px solid transparent}
+nav ul a:hover{color:var(--clay);border-bottom-color:var(--clay)}
+header{padding:84px 0 64px;text-align:center}
+.eyebrow{letter-spacing:.45em;font-size:12px;color:var(--clay);text-transform:uppercase}
+h1{font-size:clamp(34px,7vw,58px);letter-spacing:.08em;color:var(--green);margin:16px 0 6px;font-weight:700}
+.sub{font-size:clamp(15px,3vw,19px);letter-spacing:.35em;color:var(--clay-d)}
+.rule{width:120px;height:1px;background:var(--gold);margin:30px auto;position:relative}
+.rule::after{content:"◆";position:absolute;left:50%;top:-11px;transform:translateX(-50%);color:var(--gold);font-size:11px;background:var(--paper);padding:0 8px}
+.lede{max-width:640px;margin:0 auto;font-size:17px;color:#5a4a3a}
+.hero-art{margin:44px auto 0;max-width:760px}
+.btns{margin-top:36px;display:flex;gap:14px;justify-content:center;flex-wrap:wrap}
+.btn{display:inline-block;padding:11px 30px;border-radius:999px;font-size:15px;letter-spacing:.12em;transition:.2s}
+.btn-p{background:var(--green);color:#f6efe3}
+.btn-p:hover{background:var(--clay)}
+.btn-o{border:1px solid var(--green);color:var(--green)}
+.btn-o:hover{background:var(--green);color:#f6efe3}
+section{padding:70px 0}
+.sec-head{text-align:center;margin-bottom:42px}
+.sec-head .en{letter-spacing:.4em;font-size:11px;color:var(--clay);text-transform:uppercase}
+.sec-head h2{font-size:clamp(24px,4.5vw,32px);color:var(--green);letter-spacing:.14em;margin-top:8px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:20px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:28px 24px;box-shadow:0 6px 22px rgba(90,64,40,.07)}
+.card .ic{font-size:26px;color:var(--clay);margin-bottom:12px}
+.card h3{font-size:18px;color:var(--green);letter-spacing:.08em;margin-bottom:8px}
+.card p{font-size:14.5px;color:#6a5847}
+.feature{display:grid;grid-template-columns:1fr 1fr;gap:36px;align-items:center;background:linear-gradient(135deg,#f3e8d2,#e9dcc0);border:1px solid var(--line);border-radius:18px;padding:42px}
+.feature h3{font-size:26px;color:var(--green);letter-spacing:.1em}
+.feature .en{letter-spacing:.3em;font-size:11px;color:var(--clay);text-transform:uppercase}
+.feature p{color:#5a4a3a;margin-top:12px;font-size:15.5px}
+.tag{display:inline-block;margin-top:18px;padding:4px 16px;border:1px solid var(--clay);color:var(--clay-d);border-radius:999px;font-size:13px;letter-spacing:.15em}
+.menu-list{max-width:720px;margin:0 auto}
+.menu-item{display:flex;justify-content:space-between;gap:18px;padding:18px 4px;border-bottom:1px dashed var(--line)}
+.menu-item h3{font-size:17px;color:var(--ink);letter-spacing:.06em}
+.menu-item p{font-size:14px;color:#7a6753}
+.menu-item .badge{flex:none;align-self:flex-start;font-size:12px;color:var(--clay-d);border:1px solid var(--clay);border-radius:999px;padding:2px 12px;letter-spacing:.1em}
+.quote{text-align:center;max-width:680px;margin:0 auto;font-size:clamp(18px,3.5vw,23px);color:var(--green);letter-spacing:.06em;line-height:2}
+.quote small{display:block;margin-top:14px;font-size:13px;color:var(--clay);letter-spacing:.35em}
+.visit{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:20px;text-align:center}
+.visit .card p{font-size:15px}
+footer{border-top:1px solid var(--line);padding:44px 0 54px;text-align:center;color:#7a6753;font-size:13.5px}
+footer .flogo{color:var(--green);letter-spacing:.25em;font-size:15px;margin-bottom:10px}
+@media(max-width:720px){.feature{grid-template-columns:1fr;padding:30px 24px}header{padding:56px 0 44px}section{padding:52px 0}}
+</style>
+</head>
+<body>
+<nav>
+  <div class="wrap">
+    <a class="logo" href="#top">MU café &amp; meuble<small>慕芮雅美学生活馆 MURUYA</small></a>
+    <ul>
+      <li><a href="#space">空间</a></li>
+      <li><a href="#signature">招牌</a></li>
+      <li><a href="#menu">饮品</a></li>
+      <li><a href="#visit">到店</a></li>
+    </ul>
+  </div>
+</nav>
+
+<header id="top">
+  <div class="wrap">
+    <div class="eyebrow">Changzhou · MURUYA</div>
+    <h1>慕芮雅美学生活馆</h1>
+    <div class="sub">MU café &amp; meuble</div>
+    <div class="rule"></div>
+    <p class="lede">藏在家居美学馆里的咖啡。<br>实木、陶艺、绿植与一杯热咖啡——把时间还给一杯。</p>
+    <div class="hero-art" aria-hidden="true">
+      <svg viewBox="0 0 760 240" width="100%" role="img">
+        <defs>
+          <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#f0e2c6"/><stop offset="1" stop-color="#e3d0ac"/>
+          </linearGradient>
+        </defs>
+        <rect x="10" y="10" width="740" height="220" rx="16" fill="url(#sky)"/>
+        <circle cx="640" cy="62" r="26" fill="#c39a4a" opacity=".75"/>
+        <path d="M10 190 Q180 140 340 178 T750 172 V230 H10 Z" fill="#5c7a64" opacity=".55"/>
+        <path d="M10 208 Q220 168 420 198 T750 196 V230 H10 Z" fill="#2f4f3e" opacity=".8"/>
+        <g stroke="#3b2f26" stroke-width="3" fill="none" stroke-linecap="round">
+          <path d="M300 196 v-64 M300 132 l-58 30 M300 132 l58 30" />
+          <path d="M242 162 h116" />
+        </g>
+        <path d="M232 164 L300 118 L368 164 L356 164 L300 128 L244 164 Z" fill="#b4552d"/>
+        <rect x="272" y="164" width="56" height="32" rx="4" fill="#fffaf0" stroke="#3b2f26" stroke-width="2.5"/>
+        <path d="M286 196 v-18 a14 10 0 0 1 28 0 v18" fill="#2f4f3e"/>
+        <g fill="#2f4f3e">
+          <circle cx="170" cy="150" r="30"/><circle cx="205" cy="132" r="22"/><rect x="184" y="168" width="8" height="34" fill="#6b4a2f"/>
+          <circle cx="470" cy="142" r="34"/><circle cx="512" cy="126" r="24"/><rect x="486" y="164" width="9" height="38" fill="#6b4a2f"/>
+        </g>
+        <g fill="#fffaf0" stroke="#3b2f26" stroke-width="2">
+          <ellipse cx="392" cy="196" rx="20" ry="13"/>
+          <circle cx="380" cy="184" r="9"/>
+        </g>
+        <path d="M374 178 q-4-16 4-22 M386 177 q2-16 10-20" stroke="#3b2f26" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+        <path d="M404 190 l16-6 -3 14 z" fill="#b4552d"/>
+        <text x="380" y="52" text-anchor="middle" font-size="17" letter-spacing="8" fill="#2f4f3e">Give time back to a cup</text>
+      </svg>
+    </div>
+    <div class="btns">
+      <a class="btn btn-p" href="#signature">看看招牌</a>
+      <a class="btn btn-o" href="#visit">怎么到店</a>
+    </div>
+  </div>
+</header>
+
+<section id="space">
+  <div class="wrap">
+    <div class="sec-head"><div class="en">The Space</div><h2>一间可以坐一下午的店</h2></div>
+    <div class="grid">
+      <div class="card"><div class="ic">🪵</div><h3>实木家具</h3><p>满屋温润的实木家具，复古东南亚调性。坐下来喝咖啡，也顺便逛逛家的样子。</p></div>
+      <div class="card"><div class="ic">🏺</div><h3>手工陶艺</h3><p>手工陶艺花瓶、香薰小摆件，每一件都有手作的温度，细节感拉满。</p></div>
+      <div class="card"><div class="ic">🐟</div><h3>假山鱼缸</h3><p>店里的假山鱼缸是许多客人拍照打卡的角落，藤编长凳边，慢慢看鱼、慢慢喝。</p></div>
+      <div class="card"><div class="ic">🌿</div><h3>庭院绿植</h3><p>门头与庭院的绿植、绿色窗框和木质雨棚，随便哪个角落都很好拍。</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="signature" style="padding-top:10px">
+  <div class="wrap">
+    <div class="feature">
+      <div aria-hidden="true">
+        <svg viewBox="0 0 320 260" width="100%" role="img">
+          <ellipse cx="160" cy="228" rx="110" ry="16" fill="#d9c3a3"/>
+          <path d="M70 120 h180 l-16 92 a14 14 0 0 1-14 12 H100 a14 14 0 0 1-14-12 Z" fill="#fffaf0" stroke="#3b2f26" stroke-width="3"/>
+          <path d="M250 138 q44 6 36 38 q-7 28-44 26" fill="none" stroke="#3b2f26" stroke-width="3"/>
+          <ellipse cx="160" cy="120" rx="90" ry="16" fill="#c98d5a"/>
+          <ellipse cx="160" cy="118" rx="72" ry="12" fill="#e8c9a0"/>
+          <rect x="92" y="100" width="136" height="14" rx="6" fill="#d9a05b" stroke="#a8742c" stroke-width="2"/>
+          <g>
+            <ellipse cx="160" cy="82" rx="34" ry="28" fill="#ffffff" stroke="#3b2f26" stroke-width="2.5"/>
+            <circle cx="160" cy="52" r="22" fill="#ffffff" stroke="#3b2f26" stroke-width="2.5"/>
+            <path d="M146 38 q-10-34 2-42 q12 8 10 40" fill="#ffffff" stroke="#3b2f26" stroke-width="2.5"/>
+            <path d="M174 38 q10-34-2-42 q-12 8-10 40" fill="#ffffff" stroke="#3b2f26" stroke-width="2.5"/>
+            <path d="M149 34 q-5-24 1-30 M171 34 q5-24-1-30" stroke="#e8a0a8" stroke-width="5" fill="none" stroke-linecap="round"/>
+            <circle cx="152" cy="52" r="2.6" fill="#3b2f26"/><circle cx="168" cy="52" r="2.6" fill="#3b2f26"/>
+            <path d="M157 60 q3 3 6 0" stroke="#3b2f26" stroke-width="2" fill="none" stroke-linecap="round"/>
+            <circle cx="141" cy="60" r="5" fill="#f3c1c8" opacity=".8"/><circle cx="179" cy="60" r="5" fill="#f3c1c8" opacity=".8"/>
+            <path d="M186 78 l30 12 -26 10 z" fill="#b4552d"/>
+            <path d="M214 88 q14-10 22-8 M214 92 q14-2 20 4" stroke="#2f4f3e" stroke-width="3" fill="none" stroke-linecap="round"/>
+          </g>
+        </svg>
+      </div>
+      <div>
+        <div class="en">Signature · Big-Ear Bunny Cappuccino</div>
+        <h3>大耳朵卡布兔</h3>
+        <p>绵密奶泡托着棉花糖大耳朵小兔子，坐在饼干桥上抱着胡萝卜。先拍照，再享用，甜而不腻——这是慕芮雅的招牌一杯。</p>
+        <p>每杯出餐都配一张小卡片：正面是饮品介绍，背面送你一句话。愿这杯大耳朵卡布兔，陪你把时间还给自己。</p>
+        <span class="tag">2027 羊年限定 · 兔羊迎新</span>
+        <p style="margin-top:14px">新的一年，羊羊得亿。羊年限定菜单筹备中，敬请期待。</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="menu" style="padding-top:10px">
+  <div class="wrap">
+    <div class="sec-head"><div class="en">Drinks</div><h2>饮品</h2></div>
+    <div class="menu-list">
+      <div class="menu-item"><div><h3>大耳朵卡布兔</h3><p>卡布奇诺 · 棉花糖小兔抱胡萝卜，先拍照再享用</p></div><span class="badge">招牌</span></div>
+      <div class="menu-item"><div><h3>开心果拿铁</h3><p>坚果香与奶香交叠，店内人气款</p></div><span class="badge">人气</span></div>
+      <div class="menu-item"><div><h3>今天超开心</h3><p>喝完心情会变好的那一杯</p></div><span class="badge">治愈</span></div>
+      <div class="menu-item"><div><h3>2027 羊年限定</h3><p>兔羊迎新，羊羊得亿——限定菜单筹备中</p></div><span class="badge">预告</span></div>
+    </div>
+    <p style="text-align:center;margin-top:26px;color:#7a6753;font-size:14px">完整菜单与价格请以店内公告为准。</p>
+  </div>
+</section>
+
+<section style="padding-top:10px">
+  <div class="wrap">
+    <p class="quote">“逛累了点杯咖啡歇一歇，慢慢看这些有温度的手作器物。安安静静放空，待一下午都舍不得走。”<small>— 来客人的话</small></p>
+  </div>
+</section>
+
+<section id="visit" style="padding-top:10px">
+  <div class="wrap">
+    <div class="sec-head"><div class="en">Visit Us</div><h2>到店</h2></div>
+    <div class="visit">
+      <div class="card"><div class="ic">📍</div><h3>地址</h3><p>常州市五星园区<br>三堡街附近</p></div>
+      <div class="card"><div class="ic">🕰️</div><h3>营业时间</h3><p>营业时间请以<br>店内公告为准</p></div>
+      <div class="card"><div class="ic">☕</div><h3>只喝咖啡也欢迎</h3><p>拍照打卡、坐一下午、慢慢逛家居，都欢迎。</p></div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <div class="flogo">MU café &amp; meuble · 慕芮雅美学生活馆 MURUYA</div>
+    <p>常州五星园区 · 三堡街附近 ｜ Give time back to a cup</p>
+    <p style="margin-top:8px">新的一年，羊羊得亿。</p>
+  </div>
+</footer>
+</body>
+</html>
