@@ -1,0 +1,817 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>陪伴小窝 · 情侣守护</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css">
+<style>
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+    background: linear-gradient(180deg, #fff5f7 0%, #fff9f0 55%, #f3fbf6 100%);
+    color: #4a3540; min-height: 100vh;
+  }
+  .wrap { max-width: 560px; margin: 0 auto; padding: 14px 14px 90px; }
+  header { text-align: center; padding: 10px 0 4px; }
+  header h1 { font-size: 24px; margin: 0; letter-spacing: 2px; }
+  header p { margin: 6px 0 0; font-size: 13px; color: #a07b8c; }
+  .banner {
+    display: none; margin: 12px 0; padding: 10px 12px; border-radius: 12px;
+    background: #fff3cd; color: #7a5b00; font-size: 13px; line-height: 1.6;
+    border: 1px solid #ffe08a;
+  }
+  .banner.show { display: block; }
+  .card {
+    background: rgba(255,255,255,.92); border-radius: 18px; padding: 16px;
+    margin: 12px 0; box-shadow: 0 4px 18px rgba(214,120,150,.12);
+  }
+  .card h2 { font-size: 16px; margin: 0 0 12px; }
+  .hidden { display: none !important; }
+  label { display: block; font-size: 13px; color: #a07b8c; margin: 10px 0 6px; }
+  input[type=text], input[type=date] {
+    width: 100%; padding: 12px; font-size: 16px; border: 1.5px solid #f3cdd8;
+    border-radius: 12px; background: #fff; color: #4a3540; outline: none;
+  }
+  input:focus { border-color: #f28bb0; }
+  .btn {
+    display: block; width: 100%; padding: 13px; margin-top: 14px; border: none;
+    border-radius: 14px; font-size: 16px; font-weight: 600; cursor: pointer;
+    background: linear-gradient(135deg, #ff8fab, #ff6b9d); color: #fff;
+  }
+  .btn:active { opacity: .85; }
+  .btn.ghost { background: #fff; color: #e05a86; border: 1.5px solid #f3cdd8; }
+  .btn.small { width: auto; display: inline-block; padding: 9px 16px; font-size: 14px; margin-top: 0; }
+  .code-box {
+    text-align: center; font-size: 30px; font-weight: 700; letter-spacing: 6px;
+    color: #e05a86; background: #fff0f4; border-radius: 14px; padding: 14px 0; margin: 10px 0;
+  }
+  .hint { font-size: 13px; color: #a07b8c; line-height: 1.7; }
+  #map { height: 320px; border-radius: 16px; overflow: hidden; z-index: 1; }
+  .distance { text-align: center; font-size: 15px; margin-top: 10px; }
+  .distance b { color: #e05a86; font-size: 19px; }
+  .days { text-align: center; font-size: 14px; color: #a07b8c; }
+  .days b { color: #e05a86; font-size: 22px; }
+  .status-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .person { background: #fff7f9; border-radius: 14px; padding: 12px; }
+  .person.me { background: #f2fbf5; }
+  .person .name { font-weight: 700; font-size: 15px; margin-bottom: 8px; }
+  .person .row { font-size: 13px; color: #7d5a6a; line-height: 1.9; word-break: break-all; }
+  .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: #bbb; margin-right: 5px; }
+  .dot.on { background: #37c978; }
+  .report-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+  .report-grid button {
+    padding: 12px 0; border: 1.5px solid #f3cdd8; background: #fff; border-radius: 14px;
+    font-size: 15px; color: #c94f7c; cursor: pointer;
+  }
+  .report-grid button:active { background: #fff0f4; }
+  .feed { list-style: none; margin: 0; padding: 0; }
+  .feed li { padding: 10px 2px; border-bottom: 1px dashed #f3dbe3; font-size: 14px; line-height: 1.6; }
+  .feed li:last-child { border-bottom: none; }
+  .feed .time { color: #b58fa0; font-size: 12px; margin-right: 8px; }
+  .msg-row { display: flex; gap: 8px; }
+  .msg-row input { flex: 1; }
+  .switch-row { display: flex; justify-content: space-between; align-items: center; padding: 6px 0; }
+  .switch { position: relative; width: 52px; height: 30px; flex: none; }
+  .switch input { opacity: 0; width: 0; height: 0; }
+  .slider { position: absolute; inset: 0; background: #e5cdd5; border-radius: 30px; transition: .2s; cursor: pointer; }
+  .slider:before { content: ""; position: absolute; width: 24px; height: 24px; left: 3px; top: 3px; background: #fff; border-radius: 50%; transition: .2s; }
+  .switch input:checked + .slider { background: #ff8fab; }
+  .switch input:checked + .slider:before { transform: translateX(22px); }
+  .privacy { font-size: 12.5px; color: #a07b8c; line-height: 1.8; }
+  .toast {
+    position: fixed; left: 50%; bottom: 36px; transform: translateX(-50%) translateY(20px);
+    background: rgba(60,35,45,.92); color: #fff; padding: 11px 20px; border-radius: 24px;
+    font-size: 14px; opacity: 0; pointer-events: none; transition: .25s; z-index: 99; max-width: 86vw; text-align: center;
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+  .marker-pin {
+    width: 34px; height: 34px; border-radius: 50% 50% 50% 0; transform: rotate(-45deg);
+    display: flex; align-items: center; justify-content: center;
+    border: 2.5px solid #fff; box-shadow: 0 2px 8px rgba(0,0,0,.25);
+  }
+  .marker-pin span { transform: rotate(45deg); font-size: 15px; }
+  .marker-me { background: #37c978; }
+  .marker-partner { background: #ff6b9d; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>陪伴小窝</h1>
+    <p>异地也像在身边 · 相互陪伴，安心守护</p>
+  </header>
+
+  <div id="demoBanner" class="banner">
+    后端还没配置，现在是<b>本地演示模式</b>：数据只存在这台手机里，两个人不会同步。
+    注册免费后端并填好配置后，这里会自动变成正式版。
+  </div>
+
+  <!-- 入口：创建 / 加入 -->
+  <section id="entryView" class="card hidden">
+    <h2>先建一个属于你们的小窝</h2>
+    <label>你的昵称</label>
+    <input type="text" id="nicknameInput" maxlength="12" placeholder="比如：Joker">
+    <label>在一起的日子（可选）</label>
+    <input type="date" id="anniversaryInput">
+    <button class="btn" id="createBtn">创建小窝</button>
+    <p class="hint" style="text-align:center;margin:16px 0 0;">— 已经有暗号了？ —</p>
+    <label>输入对方给你的 8 位暗号</label>
+    <input type="text" id="joinCodeInput" maxlength="8" placeholder="比如：A3K9P2QX" style="text-transform:uppercase;letter-spacing:3px;">
+    <button class="btn ghost" id="joinBtn">加入小窝</button>
+    <p class="privacy" style="margin-top:16px;">
+      只有双方自愿加入、授权后才会共享位置；任何一方随时可以关闭。
+      这里看不到对方其他软件的使用记录，也看不到任何聊天内容。
+      位置只在页面打开期间共享，关掉页面就停。
+    </p>
+  </section>
+
+  <!-- 主界面 -->
+  <div id="mainView" class="hidden">
+    <section class="card" id="inviteCard">
+      <h2>把暗号发给她</h2>
+      <div class="code-box" id="inviteCodeText">--------</div>
+      <button class="btn small" id="copyCodeBtn">复制暗号</button>
+      <p class="hint">她在微信里打开这个网址，输入暗号，就能和你进同一个小窝。</p>
+    </section>
+
+    <section class="card">
+      <div class="days" id="daysText">在一起的每一天都值得纪念</div>
+      <div id="map" style="margin-top:12px;"></div>
+      <div class="distance" id="distanceText">等你们都打开页面，就能看到相距多远啦</div>
+    </section>
+
+    <section class="card">
+      <h2>彼此的状态</h2>
+      <div class="status-grid">
+        <div class="person me" id="meCard"></div>
+        <div class="person" id="partnerCard"></div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>一键报备</h2>
+      <div class="report-grid">
+        <button data-report="出发啦">出发啦</button>
+        <button data-report="到啦">到啦</button>
+        <button data-report="睡了">睡了</button>
+        <button data-report="醒了">醒了</button>
+      </div>
+      <button class="btn" id="missBtn">想你了</button>
+    </section>
+
+    <section class="card">
+      <h2>留言</h2>
+      <div class="msg-row">
+        <input type="text" id="msgInput" maxlength="200" placeholder="写一句给她的话">
+        <button class="btn small" id="sendMsgBtn">发送</button>
+      </div>
+      <ul class="feed" id="messageFeed" style="margin-top:10px;"></ul>
+    </section>
+
+    <section class="card">
+      <h2>陪伴动态</h2>
+      <ul class="feed" id="eventFeed"></ul>
+    </section>
+
+    <section class="card">
+      <h2>今日足迹</h2>
+      <ul class="feed" id="trailFeed"></ul>
+    </section>
+
+    <section class="card">
+      <h2>设置</h2>
+      <div class="switch-row">
+        <span>共享我的位置</span>
+        <label class="switch"><input type="checkbox" id="sharingToggle" checked><span class="slider"></span></label>
+      </div>
+      <p class="privacy">
+        关闭后立刻停止上报位置，对方也看不到你的新位置。
+        位置只在页面打开期间共享，关掉页面就停。
+        这里看不到对方其他软件的使用记录，也看不到任何聊天内容。
+      </p>
+      <button class="btn ghost" id="leaveBtn">退出这个小窝</button>
+    </section>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+<script>
+"use strict";
+var CFG = window.COUPLE_CONFIG || {};
+var DEMO = !(CFG.supabaseUrl && CFG.supabaseAnonKey);
+var sb = null;
+if (!DEMO && window.supabase) sb = window.supabase.createClient(CFG.supabaseUrl, CFG.supabaseAnonKey);
+if (!DEMO && !sb) DEMO = true;
+
+var LS_KEY = "couple_nest_v1";
+var state = {
+  coupleId: null, inviteCode: null, anniversary: null,
+  me: null, partner: null, members: [],
+  events: [], messages: [], trail: [],
+  sharing: true, watchId: null, lastUploadAt: 0, lastPointAt: 0, lastPoint: null,
+  myPos: null, placeName: "", pollTimer: null, heartbeatTimer: null
+};
+
+function $(id) { return document.getElementById(id); }
+function esc(s) {
+  return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
+    return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+  });
+}
+function toast(msg) {
+  var t = $("toast"); t.textContent = msg; t.classList.add("show");
+  setTimeout(function () { t.classList.remove("show"); }, 2600);
+}
+function fmtTime(iso) {
+  if (!iso) return "—";
+  var d = new Date(iso), now = new Date();
+  var hh = ("0" + d.getHours()).slice(-2), mm = ("0" + d.getMinutes()).slice(-2);
+  if (d.toDateString() === now.toDateString()) return "今天 " + hh + ":" + mm;
+  return (d.getMonth() + 1) + "月" + d.getDate() + "日 " + hh + ":" + mm;
+}
+function agoText(iso) {
+  if (!iso) return "暂无";
+  var s = Math.floor((Date.now() - new Date(iso).getTime()) / 1000);
+  if (s < 60) return "刚刚";
+  if (s < 3600) return Math.floor(s / 60) + " 分钟前";
+  if (s < 86400) return Math.floor(s / 3600) + " 小时前";
+  return Math.floor(s / 86400) + " 天前";
+}
+function haversine(a, b) {
+  var R = 6371000, rad = Math.PI / 180;
+  var dLat = (b.lat - a.lat) * rad, dLng = (b.lng - a.lng) * rad;
+  var h = Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+    Math.cos(a.lat * rad) * Math.cos(b.lat * rad) * Math.sin(dLng / 2) * Math.sin(dLng / 2);
+  return 2 * R * Math.asin(Math.sqrt(h));
+}
+function distText(m) {
+  if (m == null || isNaN(m)) return "";
+  if (m < 1000) return Math.round(m) + " 米";
+  return (m / 1000).toFixed(m < 10000 ? 2 : 1) + " 公里";
+}
+/* WGS-84 -> GCJ-02，高德底图需要火星坐标 */
+function wgsToGcj(lat, lng) {
+  var a = 6378245.0, ee = 0.00669342162296594323;
+  function outOfChina(x, y) { return x < 72.004 || x > 137.8347 || y < 0.8293 || y > 55.8271; }
+  function tLat(x, y) {
+    var r = -100 + 2 * x + 3 * y + 0.2 * y * y + 0.1 * x * y + 0.2 * Math.sqrt(Math.abs(x));
+    r += (20 * Math.sin(6 * x * Math.PI) + 20 * Math.sin(2 * x * Math.PI)) * 2 / 3;
+    r += (20 * Math.sin(y * Math.PI) + 40 * Math.sin(y / 3 * Math.PI)) * 2 / 3;
+    r += (160 * Math.sin(y / 12 * Math.PI) + 320 * Math.sin(y * Math.PI / 30)) * 2 / 3;
+    return r;
+  }
+  function tLng(x, y) {
+    var r = 300 + x + 2 * y + 0.1 * x * x + 0.1 * x * y + 0.1 * Math.sqrt(Math.abs(x));
+    r += (20 * Math.sin(6 * x * Math.PI) + 20 * Math.sin(2 * x * Math.PI)) * 2 / 3;
+    r += (20 * Math.sin(x * Math.PI) + 40 * Math.sin(x / 3 * Math.PI)) * 2 / 3;
+    r += (150 * Math.sin(x / 12 * Math.PI) + 300 * Math.sin(x / 30 * Math.PI)) * 2 / 3;
+    return r;
+  }
+  if (outOfChina(lng, lat)) return { lat: lat, lng: lng };
+  var dLat = tLat(lng - 105, lat - 35), dLng = tLng(lng - 105, lat - 35);
+  var radLat = lat / 180 * Math.PI, magic = Math.sin(radLat);
+  magic = 1 - ee * magic * magic;
+  var sqrtMagic = Math.sqrt(magic);
+  dLat = (dLat * 180) / ((a * (1 - ee)) / (magic * sqrtMagic) * Math.PI);
+  dLng = (dLng * 180) / (a / sqrtMagic * Math.cos(radLat) * Math.PI);
+  return { lat: lat + dLat, lng: lng + dLng };
+}
+function makeCode() {
+  var chars = "ABCDEFGHJKMNPQRSTUVWXYZ23456789", out = "";
+  for (var i = 0; i < 8; i++) out += chars[Math.floor(Math.random() * chars.length)];
+  return out;
+}
+function saveLocal() {
+  try {
+    localStorage.setItem(LS_KEY, JSON.stringify({
+      coupleId: state.coupleId, inviteCode: state.inviteCode,
+      anniversary: state.anniversary, nickname: state.me ? state.me.nickname : "",
+      memberId: state.me ? state.me.id : null, sharing: state.sharing,
+      demo: DEMO,
+      demoData: DEMO ? { events: state.events, messages: state.messages, trail: state.trail } : null
+    }));
+  } catch (e) {}
+}
+function loadLocal() {
+  try { return JSON.parse(localStorage.getItem(LS_KEY) || "null"); } catch (e) { return null; }
+}
+
+/* ---------- 地图 ---------- */
+var map = null, meMarker = null, partnerMarker = null, trailLine = null;
+function pinIcon(cls, emoji) {
+  return L.divIcon({
+    className: "", iconSize: [34, 34], iconAnchor: [17, 32],
+    html: '<div class="marker-pin ' + cls + '"><span>' + emoji + "</span></div>"
+  });
+}
+function initMap() {
+  if (map || !window.L) return;
+  map = L.map("map", { zoomControl: false }).setView([31.81, 119.97], 12);
+  L.tileLayer("https://webrd0{s}.is.autonavi.com/appmaptile?lang=zh_cn&size=1&scale=1&style=8&x={x}&y={y}&z={z}", {
+    subdomains: ["1", "2", "3", "4"], maxZoom: 18, attribution: "高德地图"
+  }).addTo(map);
+}
+function renderMap() {
+  if (!map) return;
+  var pts = [];
+  function place(marker, member, cls, emoji) {
+    if (!member || member.last_latitude == null || member.sharing_enabled === false) {
+      if (marker) { map.removeLayer(marker); }
+      return null;
+    }
+    var g = wgsToGcj(member.last_latitude, member.last_longitude);
+    pts.push([g.lat, g.lng]);
+    if (!marker) marker = L.marker([g.lat, g.lng], { icon: pinIcon(cls, emoji) }).addTo(map);
+    else marker.setLatLng([g.lat, g.lng]);
+    marker.bindPopup(esc(member.nickname));
+    return marker;
+  }
+  meMarker = place(meMarker, state.me, "marker-me", "🧑");
+  partnerMarker = place(partnerMarker, state.partner, "marker-partner", "💗");
+  if (trailLine) { map.removeLayer(trailLine); trailLine = null; }
+  if (state.trail.length > 1) {
+    var line = state.trail.map(function (p) { var g = wgsToGcj(p.latitude, p.longitude); return [g.lat, g.lng]; });
+    trailLine = L.polyline(line, { color: "#ff8fab", weight: 4, opacity: .7 }).addTo(map);
+  }
+  if (pts.length === 2) map.fitBounds(pts, { padding: [40, 40] });
+  else if (pts.length === 1) map.setView(pts[0], Math.max(map.getZoom(), 14));
+  setTimeout(function () { map.invalidateSize(); }, 200);
+}
+
+/* ---------- 渲染 ---------- */
+function personHtml(member, isMe) {
+  if (!member) {
+    return '<div class="name">💗 她</div><div class="row">还没加入小窝<br>把暗号发给她吧</div>';
+  }
+  var online = member.last_active_at && (Date.now() - new Date(member.last_active_at).getTime() < 120000);
+  var sharingOff = member.sharing_enabled === false;
+  var battery = member.battery_level == null ? "未知" :
+    member.battery_level + "%" + (member.is_charging ? "（充电中）" : "");
+  var place = sharingOff ? "已关闭共享" :
+    (member.place_name || (member.last_latitude != null ? "位置已更新" : "还没定位"));
+  var opened = member.last_opened_at ? fmtTime(member.last_opened_at) : "—";
+  return '<div class="name"><span class="dot' + (online ? " on" : "") + '"></span>' +
+    (isMe ? "🧑 " : "💗 ") + esc(member.nickname) + (isMe ? "（我）" : "") + "</div>" +
+    '<div class="row">地点：' + esc(place) + "<br>" +
+    "电量：" + esc(battery) + "<br>" +
+    "网络：" + esc(member.network_type || "未知") + "<br>" +
+    "最后活跃：" + agoText(member.last_active_at) + "<br>" +
+    "打开页面：" + opened + "</div>";
+}
+function render() {
+  $("meCard").innerHTML = personHtml(state.me, true);
+  $("partnerCard").innerHTML = personHtml(state.partner, false);
+  $("inviteCodeText").textContent = state.inviteCode || "--------";
+  $("inviteCard").style.display = state.partner ? "none" : "";
+  if (state.anniversary) {
+    var days = Math.floor((Date.now() - new Date(state.anniversary + "T00:00:00").getTime()) / 86400000) + 1;
+    $("daysText").innerHTML = "我们在一起的第 <b>" + days + "</b> 天";
+  }
+  var me = state.me, pa = state.partner;
+  if (me && pa && me.last_latitude != null && pa.last_latitude != null &&
+      me.sharing_enabled !== false && pa.sharing_enabled !== false) {
+    var d = haversine(
+      { lat: me.last_latitude, lng: me.last_longitude },
+      { lat: pa.last_latitude, lng: pa.last_longitude });
+    $("distanceText").innerHTML = "你们相距 <b>" + distText(d) + "</b>";
+  } else if (pa && pa.sharing_enabled === false) {
+    $("distanceText").textContent = "她暂时关闭了位置共享";
+  } else {
+    $("distanceText").textContent = "等你们都打开页面，就能看到相距多远啦";
+  }
+  $("eventFeed").innerHTML = state.events.length ? state.events.slice(0, 30).map(function (e) {
+    return "<li><span class=\"time\">" + fmtTime(e.created_at) + "</span>" + esc(e.title) + "</li>";
+  }).join("") : '<li class="hint">还没有动态，报备一下吧</li>';
+  $("messageFeed").innerHTML = state.messages.length ? state.messages.slice(0, 30).map(function (m) {
+    var who = memberName(m.member_id);
+    return "<li><span class=\"time\">" + fmtTime(m.created_at) + "</span><b>" + esc(who) + "</b>：" + esc(m.body) + "</li>";
+  }).join("") : '<li class="hint">还没有留言</li>';
+  $("trailFeed").innerHTML = state.trail.length ? state.trail.slice(-20).reverse().map(function (p) {
+    return "<li><span class=\"time\">" + fmtTime(p.created_at) + "</span>" +
+      esc(memberName(p.member_id)) + " 到了一个新位置</li>";
+  }).join("") : '<li class="hint">打开页面并授权定位后，今天的足迹会出现在这里</li>';
+  renderMap();
+}
+function memberName(id) {
+  for (var i = 0; i < state.members.length; i++) {
+    if (state.members[i].id === id) return state.members[i].nickname;
+  }
+  return "她";
+}
+
+/* ---------- 数据层 ---------- */
+function nowIso() { return new Date().toISOString(); }
+
+function demoPartner() {
+  var base = state.myPos || { lat: 31.7938, lng: 119.9124 };
+  return {
+    id: "demo-partner", nickname: "演示伙伴", sharing_enabled: true,
+    battery_level: 76, is_charging: false, network_type: "Wi-Fi",
+    last_active_at: nowIso(), last_opened_at: nowIso(),
+    last_latitude: base.lat + 0.012, last_longitude: base.lng + 0.016,
+    place_name: "演示位置（后端未配置）"
+  };
+}
+
+async function addEvent(type, title) {
+  var e = { id: "e" + Date.now() + Math.random(), couple_id: state.coupleId,
+    member_id: state.me ? state.me.id : null, type: type, title: title, created_at: nowIso() };
+  state.events.unshift(e); render(); saveLocal();
+  if (!DEMO && sb) {
+    await sb.from("events").insert({ couple_id: state.coupleId, member_id: state.me.id, type: type, title: title });
+  }
+}
+async function addMessage(body) {
+  var m = { id: "m" + Date.now() + Math.random(), couple_id: state.coupleId,
+    member_id: state.me.id, body: body, created_at: nowIso() };
+  state.messages.unshift(m); render(); saveLocal();
+  if (!DEMO && sb) {
+    var r = await sb.from("messages").insert({ couple_id: state.coupleId, member_id: state.me.id, body: body });
+    if (r.error) toast("留言没发出去，检查一下网络");
+  }
+}
+
+async function ensureAuth() {
+  var s = await sb.auth.getSession();
+  if (s.data && s.data.session) return s.data.session.user;
+  var r = await sb.auth.signInAnonymously();
+  if (r.error) throw new Error("匿名登录没开或失败：" + r.error.message);
+  return r.data.user;
+}
+
+async function createNest(nickname, anniversary) {
+  if (DEMO) {
+    state.coupleId = "demo-" + makeCode();
+    state.inviteCode = makeCode();
+    state.anniversary = anniversary || null;
+    state.me = { id: "demo-me", nickname: nickname, sharing_enabled: true,
+      last_active_at: nowIso(), last_opened_at: nowIso() };
+    state.partner = demoPartner();
+    state.members = [state.me, state.partner];
+    await addEvent("joined", nickname + " 创建了小窝（演示模式）");
+    return;
+  }
+  var user = await ensureAuth();
+  var code = makeCode(), couple = null, tries = 0;
+  while (!couple && tries < 5) {
+    var ins = await sb.from("couples")
+      .insert({ invite_code: code, anniversary_date: anniversary || null })
+      .select().single();
+    if (!ins.error) couple = ins.data;
+    else { code = makeCode(); tries++; }
+  }
+  if (!couple) throw new Error("创建小窝失败，请重试");
+  var m = await sb.from("members").insert({
+    couple_id: couple.id, auth_user_id: user.id, nickname: nickname,
+    last_active_at: nowIso(), last_opened_at: nowIso()
+  }).select().single();
+  if (m.error) throw new Error("加入小窝失败：" + m.error.message);
+  state.coupleId = couple.id; state.inviteCode = couple.invite_code;
+  state.anniversary = couple.anniversary_date; state.me = m.data;
+  await addEvent("joined", nickname + " 创建了小窝");
+}
+
+async function joinNest(nickname, code) {
+  code = (code || "").trim().toUpperCase();
+  if (code.length !== 8) throw new Error("暗号是 8 位，再检查一下");
+  if (DEMO) {
+    state.coupleId = "demo-" + code; state.inviteCode = code;
+    state.me = { id: "demo-me", nickname: nickname, sharing_enabled: true,
+      last_active_at: nowIso(), last_opened_at: nowIso() };
+    state.partner = demoPartner();
+    state.members = [state.me, state.partner];
+    await addEvent("joined", nickname + " 加入了小窝（演示模式）");
+    return;
+  }
+  var user = await ensureAuth();
+  var found = await sb.from("couples").select().eq("invite_code", code).maybeSingle();
+  if (found.error || !found.data) throw new Error("没找到这个暗号，确认一下再输");
+  var couple = found.data;
+  var exist = await sb.from("members").select()
+    .eq("couple_id", couple.id).eq("auth_user_id", user.id).maybeSingle();
+  var me = exist.data;
+  if (!me) {
+    var members = await sb.from("members").select("id").eq("couple_id", couple.id);
+    if (members.data && members.data.length >= 2) throw new Error("这个小窝已经有两个人了");
+    var ins = await sb.from("members").insert({
+      couple_id: couple.id, auth_user_id: user.id, nickname: nickname,
+      last_active_at: nowIso(), last_opened_at: nowIso()
+    }).select().single();
+    if (ins.error) throw new Error("加入失败：" + ins.error.message);
+    me = ins.data;
+    state.coupleId = couple.id; state.me = me;
+    await addEvent("joined", nickname + " 加入了小窝");
+  }
+  state.coupleId = couple.id; state.inviteCode = couple.invite_code;
+  state.anniversary = couple.anniversary_date; state.me = me;
+}
+
+async function refreshAll() {
+  if (DEMO || !sb || !state.coupleId) { render(); return; }
+  var today = new Date(); today.setHours(0, 0, 0, 0);
+  var results = await Promise.all([
+    sb.from("members").select().eq("couple_id", state.coupleId),
+    sb.from("events").select().eq("couple_id", state.coupleId)
+      .order("created_at", { ascending: false }).limit(50),
+    sb.from("messages").select().eq("couple_id", state.coupleId)
+      .order("created_at", { ascending: false }).limit(50),
+    sb.from("location_points").select().eq("couple_id", state.coupleId)
+      .gte("created_at", today.toISOString())
+      .order("created_at", { ascending: true }).limit(500)
+  ]);
+  if (results[0].data) {
+    state.members = results[0].data;
+    for (var i = 0; i < state.members.length; i++) {
+      if (state.me && state.members[i].id === state.me.id) {
+        var keepPos = { lat: state.me.last_latitude, lng: state.me.last_longitude };
+        state.me = state.members[i];
+        if (state.myPos) { state.me.last_latitude = state.myPos.lat; state.me.last_longitude = state.myPos.lng; }
+        else if (keepPos.lat != null) { state.me.last_latitude = keepPos.lat; state.me.last_longitude = keepPos.lng; }
+        if (state.placeName) state.me.place_name = state.placeName;
+      } else {
+        state.partner = state.members[i];
+      }
+    }
+    if (state.members.length < 2) state.partner = null;
+  }
+  if (results[1].data) state.events = results[1].data;
+  if (results[2].data) state.messages = results[2].data;
+  if (results[3].data) state.trail = results[3].data;
+  render();
+}
+
+function subscribeRealtime() {
+  if (DEMO || !sb || !state.coupleId) return;
+  var tables = ["members", "events", "messages", "location_points"];
+  var ch = sb.channel("nest-" + state.coupleId);
+  tables.forEach(function (t) {
+    ch.on("postgres_changes",
+      { event: "*", schema: "public", table: t, filter: "couple_id=eq." + state.coupleId },
+      function () { refreshAll(); });
+  });
+  ch.subscribe();
+}
+
+/* ---------- 设备状态与定位 ---------- */
+async function deviceStatus() {
+  var out = { battery_level: null, is_charging: null, network_type: null };
+  try {
+    if (navigator.getBattery) {
+      var b = await navigator.getBattery();
+      out.battery_level = Math.round(b.level * 100);
+      out.is_charging = !!b.charging;
+    }
+  } catch (e) {}
+  try {
+    var c = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
+    if (c && c.effectiveType) out.network_type = c.effectiveType.toUpperCase();
+    else out.network_type = navigator.onLine ? "在线" : "离线";
+  } catch (e) { out.network_type = navigator.onLine ? "在线" : "离线"; }
+  return out;
+}
+
+async function reverseGeocode(lat, lng) {
+  try {
+    var url = "https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=" +
+      lat + "&longitude=" + lng + "&localityLanguage=zh";
+    var r = await fetch(url);
+    if (!r.ok) return "";
+    var j = await r.json();
+    var parts = [j.city || j.locality, j.locality && j.city !== j.locality ? j.locality : ""]
+      .filter(function (x) { return x; });
+    return parts.join(" · ");
+  } catch (e) { return ""; }
+}
+
+async function pushMyStatus(extra) {
+  if (!state.me) return;
+  var st = await deviceStatus();
+  state.me.battery_level = st.battery_level;
+  state.me.is_charging = st.is_charging;
+  state.me.network_type = st.network_type;
+  state.me.last_active_at = nowIso();
+  if (state.placeName) state.me.place_name = state.placeName;
+  render();
+  if (DEMO || !sb) return;
+  var patch = {
+    battery_level: st.battery_level, is_charging: st.is_charging,
+    network_type: st.network_type, last_active_at: state.me.last_active_at,
+    sharing_enabled: state.sharing
+  };
+  if (extra) for (var k in extra) patch[k] = extra[k];
+  await sb.from("members").update(patch).eq("id", state.me.id);
+}
+
+async function onPosition(pos) {
+  var lat = pos.coords.latitude, lng = pos.coords.longitude;
+  state.myPos = { lat: lat, lng: lng };
+  if (state.me) {
+    state.me.last_latitude = lat; state.me.last_longitude = lng;
+    state.me.last_location_at = nowIso();
+  }
+  if (DEMO && state.partner && state.partner.id === "demo-partner") {
+    state.partner = demoPartner();
+    state.members = [state.me, state.partner];
+  }
+  render();
+  var now = Date.now();
+  if (now - state.lastUploadAt > 10000) {
+    state.lastUploadAt = now;
+    if (!state.placeName) {
+      state.placeName = await reverseGeocode(lat, lng);
+      if (state.me && state.placeName) state.me.place_name = state.placeName;
+    }
+    await pushMyStatus({
+      last_latitude: lat, last_longitude: lng, last_location_at: nowIso(),
+      place_name: state.placeName || null
+    });
+  }
+  var moved = !state.lastPoint ||
+    haversine(state.lastPoint, { lat: lat, lng: lng }) > 50;
+  if (moved && now - state.lastPointAt > 60000) {
+    state.lastPointAt = now; state.lastPoint = { lat: lat, lng: lng };
+    var p = { id: "p" + now, couple_id: state.coupleId, member_id: state.me.id,
+      latitude: lat, longitude: lng, accuracy: pos.coords.accuracy, created_at: nowIso() };
+    state.trail.push(p); render(); saveLocal();
+    if (!DEMO && sb) {
+      await sb.from("location_points").insert({
+        couple_id: state.coupleId, member_id: state.me.id,
+        latitude: lat, longitude: lng, accuracy: pos.coords.accuracy
+      });
+    }
+  }
+}
+
+function startWatching() {
+  if (!state.sharing) return;
+  if (!navigator.geolocation) { toast("这个浏览器不支持定位"); return; }
+  if (state.watchId != null) return;
+  state.watchId = navigator.geolocation.watchPosition(onPosition, function (err) {
+    if (err && err.code === 1) toast("定位没授权，打开定位权限才能共享位置");
+    else toast("定位暂时失败，稍等一下");
+  }, { enableHighAccuracy: true, maximumAge: 10000, timeout: 20000 });
+}
+function stopWatching() {
+  if (state.watchId != null && navigator.geolocation) {
+    navigator.geolocation.clearWatch(state.watchId);
+    state.watchId = null;
+  }
+}
+
+async function setSharing(on) {
+  state.sharing = on;
+  $("sharingToggle").checked = on;
+  if (state.me) state.me.sharing_enabled = on;
+  if (on) {
+    startWatching();
+    await pushMyStatus({});
+    await addEvent("sharing_on", state.me.nickname + " 打开了位置共享");
+    toast("位置共享已打开");
+  } else {
+    stopWatching();
+    if (state.me) { state.me.last_latitude = null; state.me.last_longitude = null; }
+    await pushMyStatus({ last_latitude: null, last_longitude: null, place_name: null });
+    await addEvent("sharing_off", state.me.nickname + " 关闭了位置共享");
+    toast("已关闭，对方看不到你的新位置了");
+  }
+  render(); saveLocal();
+}
+
+/* ---------- 进入主界面 ---------- */
+async function enterMain() {
+  $("entryView").classList.add("hidden");
+  $("mainView").classList.remove("hidden");
+  initMap();
+  render();
+  saveLocal();
+  if (state.me) state.me.last_opened_at = nowIso();
+  await pushMyStatus({ last_opened_at: nowIso() });
+  await addEvent("app_open", state.me.nickname + " 打开了小窝");
+  await refreshAll();
+  subscribeRealtime();
+  if (state.sharing) startWatching();
+  if (state.pollTimer) clearInterval(state.pollTimer);
+  state.pollTimer = setInterval(refreshAll, 15000);
+  if (state.heartbeatTimer) clearInterval(state.heartbeatTimer);
+  state.heartbeatTimer = setInterval(function () { pushMyStatus({}); }, 30000);
+}
+
+async function restore() {
+  var saved = loadLocal();
+  if (!saved || !saved.coupleId || saved.demo !== DEMO) return false;
+  state.coupleId = saved.coupleId;
+  state.inviteCode = saved.inviteCode;
+  state.anniversary = saved.anniversary;
+  state.sharing = saved.sharing !== false;
+  $("sharingToggle").checked = state.sharing;
+  if (DEMO) {
+    state.me = { id: "demo-me", nickname: saved.nickname || "我",
+      sharing_enabled: state.sharing, last_active_at: nowIso(), last_opened_at: nowIso() };
+    state.partner = demoPartner();
+    state.members = [state.me, state.partner];
+    if (saved.demoData) {
+      state.events = saved.demoData.events || [];
+      state.messages = saved.demoData.messages || [];
+      state.trail = saved.demoData.trail || [];
+    }
+    await enterMain();
+    return true;
+  }
+  try {
+    var user = await ensureAuth();
+    var m = await sb.from("members").select()
+      .eq("couple_id", saved.coupleId).eq("auth_user_id", user.id).maybeSingle();
+    if (!m.data) return false;
+    state.me = m.data;
+    await enterMain();
+    return true;
+  } catch (e) { return false; }
+}
+
+/* ---------- 事件绑定 ---------- */
+function nickname() {
+  var n = $("nicknameInput").value.trim();
+  if (!n) { toast("先填个昵称吧"); return null; }
+  return n;
+}
+$("createBtn").addEventListener("click", async function () {
+  var n = nickname(); if (!n) return;
+  this.disabled = true;
+  try {
+    await createNest(n, $("anniversaryInput").value || null);
+    await enterMain();
+    toast("小窝建好啦，把暗号发给她");
+  } catch (e) { toast(e.message || "创建失败"); }
+  this.disabled = false;
+});
+$("joinBtn").addEventListener("click", async function () {
+  var n = nickname(); if (!n) return;
+  this.disabled = true;
+  try {
+    await joinNest(n, $("joinCodeInput").value);
+    await enterMain();
+    toast("加入成功，欢迎回家");
+  } catch (e) { toast(e.message || "加入失败"); }
+  this.disabled = false;
+});
+$("copyCodeBtn").addEventListener("click", function () {
+  var code = state.inviteCode || "";
+  function done() { toast("暗号已复制，发给她吧"); }
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(code).then(done, function () { toast("暗号：" + code); });
+  } else {
+    var ta = document.createElement("textarea");
+    ta.value = code; document.body.appendChild(ta);
+    ta.select();
+    try { document.execCommand("copy"); done(); }
+    catch (e) { toast("暗号：" + code); }
+    document.body.removeChild(ta);
+  }
+});
+document.querySelectorAll("[data-report]").forEach(function (btn) {
+  btn.addEventListener("click", async function () {
+    var text = btn.getAttribute("data-report");
+    await addEvent("report", state.me.nickname + "：" + text);
+    toast("报备好啦");
+  });
+});
+$("missBtn").addEventListener("click", async function () {
+  await addMessage("想你了");
+  toast("她打开页面就能看到");
+});
+$("sendMsgBtn").addEventListener("click", async function () {
+  var v = $("msgInput").value.trim();
+  if (!v) return;
+  $("msgInput").value = "";
+  await addMessage(v);
+});
+$("msgInput").addEventListener("keydown", function (e) {
+  if (e.key === "Enter") $("sendMsgBtn").click();
+});
+$("sharingToggle").addEventListener("change", function () { setSharing(this.checked); });
+$("leaveBtn").addEventListener("click", function () {
+  if (!confirm("退出这个小窝？暗号还在，之后还能重新加入。")) return;
+  stopWatching();
+  try { localStorage.removeItem(LS_KEY); } catch (e) {}
+  location.reload();
+});
+document.addEventListener("visibilitychange", function () {
+  if (!document.hidden && state.coupleId) { refreshAll(); pushMyStatus({}); }
+});
+
+/* ---------- 启动 ---------- */
+(function boot() {
+  if (DEMO) $("demoBanner").classList.add("show");
+  restore().then(function (ok) {
+    if (!ok) $("entryView").classList.remove("hidden");
+  });
+})();
+</script>
+</body>
+</html>
